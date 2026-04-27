@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Merge Sort Visualizer</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: #e2e8f0;
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+h1 {
+    color: #60a5fa;
+}
+
+#message {
+    color: #22c55e;
+    font-size: 22px;
+}
+
+#bars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 400px;
+    margin-top: 40px;
+}
+
+.bar {
+    margin: 3px;
+    border-radius: 4px;
+    position: relative;
+    background: linear-gradient(to top, #1e3a8a, #3b82f6);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: height 0.2s ease;
+}
+
+.bar.red {
+    background: #ef4444;
+}
+
+.bar.green {
+    background: #22c55e;
+}
+
+.bar span {
+    position: absolute;
+    font-size: 12px;
+    color: #f1f5f9;
+}
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #2563eb;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Merge Sort Visualizer</h1>
+<h2 id="message"></h2>
+
+<button onclick="goBack()" id="backBtn" style="display:none;">
+    Try Another Input
+</button>
+
+<div id="bars"></div>
+
+<script>
+
+// DATA FROM FIRST PAGE
+let array = localStorage.getItem("array").split(" ").map(Number);
+let speed = localStorage.getItem("speed");
+
+// DISPLAY BARS
+function displayBars(arr, selected = [], done = []) {
+    const barsDiv = document.getElementById("bars");
+    barsDiv.innerHTML = "";
+
+    let width = Math.max(20, Math.floor(800 / arr.length));
+
+    arr.forEach((val, i) => {
+        let bar = document.createElement("div");
+        bar.classList.add("bar");
+
+        if (selected.includes(i)) bar.classList.add("red");
+        if (done.includes(i)) bar.classList.add("green");
+
+        let height = val * 2.5;
+        bar.style.height = height + "px";
+        bar.style.width = width + "px";
+
+        let span = document.createElement("span");
+        span.innerText = val;
+
+        if (height > 40)
+            span.style.bottom = "5px";
+        else
+            span.style.bottom = "-18px";
+
+        bar.appendChild(span);
+        barsDiv.appendChild(bar);
+    });
+}
+
+// DELAY
+function sleep(ms) {
+    return new Promise(res => setTimeout(res, ms));
+}
+
+// MERGE SORT
+async function mergeSort(arr, l, r) {
+    if (l >= r) return;
+
+    let m = Math.floor((l + r) / 2);
+
+    await mergeSort(arr, l, m);
+    await mergeSort(arr, m + 1, r);
+    await merge(arr, l, m, r);
+}
+
+async function merge(arr, l, m, r) {
+    let temp = [];
+    let i = l, j = m + 1;
+
+    while (i <= m && j <= r) {
+        displayBars(arr, [i, j]);
+        await sleep(speed);
+
+        if (arr[i] < arr[j]) temp.push(arr[i++]);
+        else temp.push(arr[j++]);
+    }
+
+    while (i <= m) temp.push(arr[i++]);
+    while (j <= r) temp.push(arr[j++]);
+
+    for (let k = l; k <= r; k++) {
+        arr[k] = temp[k - l];
+    }
+
+    displayBars(arr, [], Array.from({length: r-l+1}, (_,i)=>i+l));
+    await sleep(speed);
+}
+
+// BACK BUTTON
+function goBack() {
+    window.location.href = "index.html";
+}
+
+// AUTO START
+(async function () {
+
+    if (!array || array.length === 0) {
+        document.getElementById("message").innerText = "No input found!";
+        return;
+    }
+
+    displayBars(array);
+
+    await mergeSort(array, 0, array.length - 1);
+
+    displayBars(array, [], array.map((_,i)=>i));
+
+    document.getElementById("message").innerText = "Sorting Successful ✔";
+
+    // SHOW BUTTON AFTER SORT
+    document.getElementById("backBtn").style.display = "inline-block";
+
+})();
+</script>
+
+</body>
+</html>
