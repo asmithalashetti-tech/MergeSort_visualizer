@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Merge Sort Input</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: #e2e8f0;
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+h1 {
+    color: #60a5fa;
+}
+
+input {
+    padding: 10px;
+    margin: 10px;
+    width: 300px;
+    border-radius: 6px;
+    border: none;
+    font-size: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Merge Sort Visualizer</h1>
+
+<input type="text" id="arrayInput" placeholder="e.g. 10 40 20 60 30"><br>
+
+<label>Speed:</label>
+<input type="range" id="speed" min="50" max="1000" value="300"><br><br>
+
+<button onclick="goToVisualizer()">Start Sorting</button>
+
+<script>
+function goToVisualizer() {
+    let array = document.getElementById("arrayInput").value;
+    let speed = document.getElementById("speed").value;
+
+    localStorage.setItem("array", array);
+    localStorage.setItem("speed", speed);
+
+    window.location.href = "visualizer.html";
+}
+</script>
+
+</body>
+</html>
